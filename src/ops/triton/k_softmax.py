@@ -171,7 +171,11 @@ def _softmax_backward(
         zero = float(0)
         zero = zero.to(g.dtype)
         g = tl.where(k > n, zero, g)
-        o = tl.where(k > n, zero, o)
+        # The log of a masked probability is -inf so that exp(o) is zero.
+        if LOG:
+            o = tl.where(k > n, float("-inf"), o)
+        else:
+            o = tl.where(k > n, zero, o)
 
     if LOG:
         s = tl.sum(g, 0)
